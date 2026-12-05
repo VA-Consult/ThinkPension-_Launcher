@@ -223,7 +223,7 @@ function pvShow(a,c){
   pvEl.innerHTML='<div class="pv-box"><div class="pv-bar"><span>'+esc(a.name)+'</span><small>'+esc(a.phase)+' · Klicken zum Öffnen</small></div>'+body+'</div>';
   var box=pvEl.firstChild, r=c.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight, gap=26, mar=28, left, avail;
   if(r.left+r.width/2<vw/2){left=r.right+gap;avail=vw-mar-left;}else{avail=r.left-gap-mar;left=mar;}
-  var w=Math.max(340,Math.min(avail,1000,(vh-100)*1.6));
+  var w=Math.max(300,Math.min(avail,Math.round(Math.min(1000,(vh-100)*1.6)*0.6)));
   if(left+w>vw-mar&&left>mar){left=Math.max(mar,vw-mar-w);}
   var h=w/1.6+42, top=Math.max(16,(vh-h)/2);
   box.style.width=w+'px'; box.style.left=left+'px'; box.style.top=top+'px';
