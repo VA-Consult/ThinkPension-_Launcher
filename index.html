@@ -81,6 +81,7 @@ footer{flex:none;text-align:center;font-size:12px;color:var(--t-mute2);padding:0
 .pv-box{position:absolute;background:var(--card);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;opacity:0;transform:translateY(16px) scale(.96);transition:transform 1s cubic-bezier(.2,.8,.3,1),opacity 1s ease}
 @keyframes pvIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 .pv.on .pv-box{opacity:1;transform:none;animation:pvIn 1s cubic-bezier(.2,.8,.3,1)}
+.pv.on .pv-box.out{opacity:0;transform:translateY(-10px) scale(.98);animation:none}
 .pv-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--t-head);font-weight:600;font-size:15px}
 .pv-bar small{margin-left:auto;font-weight:500;color:var(--t-mute);font-size:12.5px}
 .pv-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;background:#fff}
@@ -221,8 +222,12 @@ function pvShow(a,c){
   var body;
   if(PREVIEWS[a.step]){body='<img class="pv-img" alt="" src="'+PREVIEWS[a.step]+'">';}
   else{body='<div class="pv-lock">'+svg('lock')+'<b>Passwortgeschützt</b><span>'+esc(a.desc)+' Die App öffnet sich nach der Anmeldung.</span></div>';}
-  pvEl.innerHTML='<div class="pv-box"><div class="pv-bar"><span>'+esc(a.name)+'</span><small>'+esc(a.phase)+' · Klicken zum Öffnen</small></div>'+body+'</div>';
-  var box=pvEl.firstChild, r=c.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight, gap=26, mar=28, left, avail;
+  var old=pvEl.querySelectorAll('.pv-box');
+  for(var k=0;k<old.length;k++){(function(o){o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},1000);})(old[k]);}
+  var tmp=document.createElement('div');
+  tmp.innerHTML='<div class="pv-box"><div class="pv-bar"><span>'+esc(a.name)+'</span><small>'+esc(a.phase)+' · Klicken zum Öffnen</small></div>'+body+'</div>';
+  var box=tmp.firstChild; pvEl.appendChild(box);
+  var r=c.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight, gap=26, mar=28, left, avail;
   if(r.left+r.width/2<vw/2){left=r.right+gap;avail=vw-mar-left;}else{avail=r.left-gap-mar;left=mar;}
   var w=Math.max(300,Math.min(avail,Math.round(Math.min(1000,(vh-100)*1.6)*0.6)));
   if(left+w>vw-mar&&left>mar){left=Math.max(mar,vw-mar-w);}
@@ -242,7 +247,7 @@ function initPreview(g){
       if(!pvOn)return; clearTimeout(hideT); clearTimeout(showT);
       if(pvEl.classList.contains('on')){pvShow(a,c);}else{showT=setTimeout(function(){pvShow(a,c);},450);}
     });
-    c.addEventListener('mouseleave',function(){clearTimeout(showT);hideT=setTimeout(function(){pvEl.classList.remove('on');},120);});
+    c.addEventListener('mouseleave',function(){clearTimeout(showT);hideT=setTimeout(function(){pvEl.classList.remove('on');},250);});
     c.addEventListener('click',pvHide);
   });
   window.addEventListener('blur',pvHide);
